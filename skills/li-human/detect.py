@@ -38,6 +38,13 @@ CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# "five times" is as concrete as "5 times". "one" is left out: it is a pronoun
+# far more often than a number.
+NUMBER_WORDS = re.compile(
+    r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+    r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+    r"hundred|thousand|million|billion|dozen)\b", re.IGNORECASE)
 
 
 def clamp(n):
@@ -76,7 +83,8 @@ def check_specificity(text):
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
+    hits = (len(NUMBERS.findall(text)) + len(NUMBER_WORDS.findall(text))
+            + len(set(PROPER.findall(text))))
     density = hits * per100
     score = scale(density, human=6.0, machine=0.5)
     return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
@@ -88,13 +96,18 @@ def check_slop(text, lex):
     if not w:
         return 50.0, "empty"
     hits, found = 0, []
-    for entry in lex["words"] + lex["phrases"]:
+    # Longest first, and blank each match out, so "delve into" counts once
+    # and not twice ("delve into" and "delve").
+    scan = text
+    for entry in sorted(lex["words"] + lex["phrases"],
+                        key=lambda e: len(e["find"]), reverse=True):
         pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
                              re.IGNORECASE)
-        n = len(pattern.findall(text))
+        n = len(pattern.findall(scan))
         if n:
             hits += n
             found.append(entry["find"])
+            scan = pattern.sub(lambda m: " " * len(m.group(0)), scan)
     density = hits * 100 / len(w)
     score = scale(density, human=0.0, machine=4.0)
     detail = f"{hits} stock terms, {density:.1f} per 100 words"
@@ -147,20 +160,36 @@ def check_voice(text, lex):
     detail = (f"{contractions:.1f} contractions, {person:.1f} personal pronouns "
               f"per 100 words, {tells} structural tell(s)")
     if names:
-        detail += " [" + ", ".join(names[:4]) + "]"
+        detail += " [" + ", ".join(names) + "]"
     return clamp(score), detail
 
 
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
+def plain(text):
+    """The text as a reader sees it, for every check but FINGERPRINT.
+
+    Curly quotes, em dashes and the ellipsis character are scored once, in
+    FINGERPRINT. Left in, they would also hide words and shapes from the
+    other checks: "Here’s the thing" is not the straight-quoted phrase in
+    the lexicon, "it’s" is not a contraction to a straight-quote regex, and
+    "It’s not just X — it’s Y" slips past the tell it is the textbook case of.
+    """
+    text = text.translate(str.maketrans({"‘": "'", "’": "'",
+                                         "“": '"', "”": '"'}))
+    text = text.replace("…", "...")
+    return re.sub(r"\s*—\s*", ", ", text)
+
+
 def run(text, lex):
     results = {}
-    results["BURSTINESS"] = check_burstiness(text)
-    results["SPECIFICITY"] = check_specificity(text)
-    results["SLOP DENSITY"] = check_slop(text, lex)
+    seen = plain(text)
+    results["BURSTINESS"] = check_burstiness(seen)
+    results["SPECIFICITY"] = check_specificity(seen)
+    results["SLOP DENSITY"] = check_slop(seen, lex)
     results["FINGERPRINT"] = check_fingerprint(text)
-    results["VOICE"] = check_voice(text, lex)
+    results["VOICE"] = check_voice(seen, lex)
     scores = [results[c][0] for c in CHECKS]
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4

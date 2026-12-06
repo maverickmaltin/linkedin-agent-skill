@@ -222,6 +222,11 @@ Everything above is Jake's work. Changes in this copy, Dec 2026:
   link-in-the-first-comment trick.
 - **The humanizer says when its score misleads:** very short text like a
   one-line comment, and words a post names on purpose.
+- **Humanizer fixes from a real run:** curly apostrophes no longer hide AI
+  phrases or contractions from the score, "delve into" counts once instead of
+  twice, spelled-out numbers ("five times") count as specifics like digits do,
+  and deleting a phrase no longer leaves stray punctuation behind ("But,
+  that's").
 
 ## Credit
 

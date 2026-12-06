@@ -65,7 +65,7 @@ POST READY
 hook:      #17 Time Anchor
 length:    1,140 characters
 humanizer: 6 artefacts stripped, human score 84 PASS
-post at:   Tuesday 8:15am ET (from your plan)
+post at:   Tuesday 8:15am ET (from /li-plan; leave this line out without a plan)
 
 Reply "yes" to log it, or tell me what to change.
 ```
