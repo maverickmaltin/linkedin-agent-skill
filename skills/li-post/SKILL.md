@@ -77,14 +77,16 @@ and the first line, so `/li-audit` has a history to work from later.
 ## Rules that make the difference
 
 - **One idea per post.** If the draft has two, you have two posts. Say so.
-- **Numbers over adjectives.** "$4,200" beats "a lot". If the user has not
+- **Numbers over adjectives.** "4,200 dollars" beats "a lot". If the user has not
   given you a number, ask for one rather than writing around the hole.
 - **No engagement bait.** "Thoughts?" and "Agree?" are dead. The closing
   question has to be one only this post could ask.
 - **Three hashtags maximum**, at the bottom, and only if they are real
   categories someone follows.
-- **No links in the post body.** LinkedIn suppresses posts with outbound
-  links. Put the link in the first comment and say so in the receipt.
+- **No links in the post body.** LinkedIn shows posts with outbound links to
+  fewer people. If the post needs a link, hand it to the user separately and
+  say so in the receipt. The first-comment trick comes and goes, so don't
+  promise it works.
 - **Never fabricate.** No invented metrics, clients, revenue figures or
   outcomes under the user's name, even as a placeholder. If a number is
   needed and unknown, leave `{{your number}}` in the draft and flag it.
@@ -98,7 +100,7 @@ and the first line, so `/li-audit` has a history to work from later.
 ```
 HOOKS
 1. #17 Time Anchor    Writing a proposal used to take me 5 hours. It now takes 20 minutes.
-2. #12 Comparison     A $12,000 proposal writer vs a weekend and a template. The weekend won.
+2. #12 Comparison     A 12,000-dollar proposal writer vs a weekend and a template. The weekend won.
 3. #3  Mistake        For two years I charged clients for hours I was wasting on formatting.
 
 Shipping #17: the ratio is believable and the number is yours.
