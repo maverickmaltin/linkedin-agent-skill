@@ -21,8 +21,8 @@ which did the hard work. This copy keeps his 11 skills and tools and adds a
 one-line install and a few fixes ([what's different](#whats-different-in-this-copy)).
 
 ## Install in 30 seconds
-
-1. Open the **Claude desktop app** and choose **Code**.
+1. Open the **Claude desktop app** and click **Code**. Under the message box,
+   keep **Local** picked and choose a folder.
 2. Paste this link and say **install this skill**:
 
 ```
@@ -30,36 +30,38 @@ https://github.com/maverickmaltin/linkedin-agent-skill
 install this skill
 ```
 
-3. Try it: type `/li-post` and one idea for a post.
+3. Start a new Code chat and try it: *write me a LinkedIn post about* and one
+   idea.
 
 You need a paid Claude plan (Pro or higher), because the Code tab isn't on the
 Free plan. It has to be **Code**: pasting the link into a normal chat doesn't
 install anything.
 
-### For Claude: what "install this skill" means here
+### What "install this skill" does
 
-Install all 11 skills as the user's personal skills, so they work in every
-Code session. First note whether `~/.claude/skills` already exists. Then run
-this (Mac, Linux, or Windows where Claude Code's shell is Git Bash):
+It puts the 11 skill folders in `~/.claude/skills/`, where Claude Code finds
+personal skills in every session. On a Mac, Linux, or Windows with Git Bash,
+that's one command:
 
 ```bash
 mkdir -p ~/.claude/skills && cd ~/.claude/skills && curl -fsSL https://github.com/maverickmaltin/linkedin-agent-skill/archive/refs/heads/main.tar.gz | tar -xz && cp -R linkedin-agent-skill-main/skills/li-* . && rm -rf linkedin-agent-skill-main && ls -d li-*
 ```
 
-(`git clone https://github.com/maverickmaltin/linkedin-agent-skill` and
-copying its `skills/li-*` folders into `~/.claude/skills/` gives the same
-result.) The list must show 11 folders, `li-audit` to `li-repurpose`, each
-with a `SKILL.md`. Don't copy `templates/voice.md` over as the user's voice
-file: the skills build that from their own posts the first time.
+It downloads this repo, copies the 11 `skills/li-*` folders across, deletes the
+download and lists what's installed: `li-audit` to `li-repurpose`. Cloning the
+repo and copying the same folders does the same thing. `templates/voice.md`
+stays where it is: the skills write your own voice file from your posts the
+first time.
 
-Then tell the user, in their words, not a wall of text:
+After installing:
 
-- *Installed. 11 LinkedIn skills are ready. Try `/li-post` with an idea, or say
-  "plan my week on LinkedIn".*
-- If `~/.claude/skills` didn't exist before this install, add: *Type
-  /reload-skills first (or open a new Code chat) so I can see them.*
-- Check `python3 --version`. If Python 3 is missing, say the humanizer's
-  scores need it, and on a Mac a box from Apple offers to install it for free.
+- **New skills show up in a new Code chat.** If typing `/li-` shows nothing,
+  start one, or type `/reload-skills`.
+- **Python 3 runs the humanizer's scores.** Check with `python3 --version`. On
+  a Mac, if it's missing, a box from Apple offers to install it for free.
+
+To remove it all: `rm -rf ~/.claude/skills/li-* ~/.claude/linkedin` (the second
+folder holds your voice file and log).
 
 ### Other ways to install
 
@@ -218,6 +220,8 @@ Everything above is Jake's work. Changes in this copy, Dec 2026:
   (`${CLAUDE_SKILL_DIR}`), dollar amounts in the skills no longer get garbled by
   Claude Code's argument substitution, and `/li-post` no longer promises the
   link-in-the-first-comment trick.
+- **The humanizer says when its score misleads:** very short text like a
+  one-line comment, and words a post names on purpose.
 
 ## Credit
 

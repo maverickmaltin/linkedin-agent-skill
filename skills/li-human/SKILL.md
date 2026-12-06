@@ -4,10 +4,9 @@ description: >-
   The humanizer. Kills the em dashes and the words that sound like AI, strips
   the invisible characters AI text carries (the "watermark" people talk about),
   then scores the post on five AI-detection checks before it goes out. Nothing
-  is posted until the user says yes. Use whenever text needs to sound human, when the
-  user says humanize, "does this sound like AI", "remove the em dashes", "de-slop
-  this", "will this get flagged", or before any LinkedIn post, comment, reply
-  or DM is shown to the user.
+  is posted until the user says yes. Use for LinkedIn posts, comments, replies
+  and DMs from this pack, or when the user asks to humanize, de-slop or "will
+  this get flagged" about something they are posting on LinkedIn.
 ---
 
 # li-human: the humanizer
@@ -21,9 +20,8 @@ python3 "${CLAUDE_SKILL_DIR}/detect.py" draft.txt                    # score it,
 python3 "${CLAUDE_SKILL_DIR}/detect.py" before.txt after.txt         # prove the delta
 ```
 
-The scripts sit next to this file. If `${CLAUDE_SKILL_DIR}` is not filled in,
-use the folder this SKILL.md was loaded from (normally
-`~/.claude/skills/li-human/`). Input and output files stay in the user's
+The scripts sit in this skill's folder, normally
+`~/.claude/skills/li-human/`. Input and output files stay in the user's
 working folder.
 
 Both read `slop.json`, which is the lexicon: 100+ stock words and phrases with
@@ -102,3 +100,15 @@ behalf, and do not tell a user their text is undetectable.
    go again. Two rounds is normal. Five means the draft was written by
    formula, and the fix is a different draft, not more passes.
 5. Show the user the cleaned text and the score. Never the score alone.
+
+`detect.py` exits with code 1 when the verdict is REVIEW or FLAGGED. That is
+the score, not a crash: read the panel and carry on.
+
+When the score misleads:
+
+- **Very short text** (a bio, a one-line comment): every check sits at a
+  neutral 50, so the verdict means "too short to judge". Go by the artefacts
+  and flags instead.
+- **Words named on purpose.** If the draft quotes an AI word to make a point
+  (a post about AI words), `humanize.py` still swaps it. Put it back, and say
+  the slop score counts it.
