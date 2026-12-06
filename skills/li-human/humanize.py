@@ -103,16 +103,22 @@ def pass_typographic(text, lex):
         hits.append({"name": f"{ch} {entry['name']}", "count": n, "to": entry["to"].strip() or "(space)"})
         if ch == "—":
             # " word — word " and "word—word" both collapse to a comma + space.
-            text = re.sub(r"\s*—\s*", ", ", text)
+            # Line breaks stay where they are: a dash that ends a line becomes
+            # a comma there, and one that opens a line just goes.
+            text = re.sub(r"[ \t]*—[ \t]*(?=\n|$)", ",", text)
+            text = re.sub(r"(?m)^([ \t]*)—[ \t]*", r"\1", text)
+            text = re.sub(r"[ \t]*—[ \t]*", ", ", text)
         elif ch == "–":
-            text = re.sub(r"\s*–\s*(?=\d)", "-", text)      # 5–10  -> 5-10
-            text = re.sub(r"\s+–\s+", ", ", text)            # used as em dash
+            text = re.sub(r"[ \t]*–[ \t]*(?=\d)", "-", text)    # 5–10  -> 5-10
+            text = re.sub(r"[ \t]+–[ \t]*(?=\n|$)", ",", text)  # used as em dash
+            text = re.sub(r"[ \t]+–[ \t]+", ", ", text)
             text = text.replace("–", "-")
         else:
             text = text.replace(ch, entry["to"])
-    # A comma inserted before existing punctuation reads wrong.
-    text = re.sub(r",\s*([,.;:!?])", r"\1", text)
-    text = re.sub(r",\s*\n", "\n", text)
+    # A comma inserted before existing punctuation reads wrong. Commas the
+    # writer put at the end of a line are theirs: scripts break mid-sentence.
+    if any(h["name"][0] in "—–" for h in hits):
+        text = re.sub(r",[ \t]*([,.;:!?])", r"\1", text)
     return text, hits
 
 
@@ -145,19 +151,27 @@ def pass_lexical(text, lex):
         hits.append({"find": find, "replace": entry["replace"] or "(deleted)",
                      "count": len(found), "family": entry["family"]})
         text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
-    # Clean up after deletions. Deleting a whole clause leaves orphaned
-    # punctuation behind ("system. ." or a line that now opens on a comma),
-    # and that reads worse than the slop did.
-    text = re.sub(r"[ \t]{2,}", " ", text)
+    return text, hits
+
+
+def tidy(text):
+    """Clean up after deletions and dashes.
+
+    Deleting a whole clause leaves orphaned punctuation behind ("system. ." or
+    a line that now opens on a comma), and that reads worse than the slop did.
+    It only runs when something was deleted or a dash replaced, so a draft
+    with nothing to strip comes back exactly as it went in.
+    """
+    text = text.replace("...", "\x00ELL\x00")          # protect real ellipses
+    text = re.sub(r"(?<=\S)[ \t]{2,}", " ", text)
     text = re.sub(r"(?m)^[ \t]*(?:[,.;:]+[ \t]*)+", "", text)
     text = re.sub(r"(?m)^[ \t](?=\S)", "", text)       # one space left by a deletion.
                                                       # Deeper indents are deliberate.
-    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
-    text = re.sub(r",\s*([,.;:!?])", r"\1", text)      # an em dash became a comma,
+    text = re.sub(r"[ \t]+([,.;:!?])", r"\1", text)
+    text = re.sub(r",[ \t]*([,.;:!?])", r"\1", text)   # an em dash became a comma,
                                                       # then the clause after it went
-    text = text.replace("...", "\x00ELL\x00")          # protect real ellipses
-    text = re.sub(r"\.\s*\.+", ".", text)
-    text = re.sub(r"([!?])\s*\.", r"\1", text)
+    text = re.sub(r"\.[ \t]*\.+", ".", text)
+    text = re.sub(r"([!?])[ \t]*\.", r"\1", text)
     text = text.replace("\x00ELL\x00", "...")
     text = re.sub(r"(?m)^[ \t]+$", "", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -165,7 +179,27 @@ def pass_lexical(text, lex):
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
     text = re.sub(r",\s*(also|so|still|basically|in the end)\s*,\s*",
                   lambda m: ". " + m.group(1)[0].upper() + m.group(1)[1:] + ", ", text)
-    return text, hits
+    return text
+
+
+def spoken(text):
+    """Lines broken mid-sentence, read as the one sentence they are.
+
+    Scripts are written one beat per line. A line that ends on a comma, or on
+    no punctuation with the next line carrying on in lower case, is one
+    sentence: scoring every beat as its own sentence makes any script look
+    machine-even.
+    """
+    out = []
+    for line in text.split("\n"):
+        prev = out[-1].rstrip() if out else ""
+        nxt = line.lstrip()
+        if prev and nxt and (prev.endswith(",")
+                             or (prev[-1] not in ".!?:;" and nxt[0].islower())):
+            out[-1] = prev + " " + nxt
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def scan_structures(text, lex):
@@ -179,7 +213,7 @@ def scan_structures(text, lex):
         if found:
             flags.append({"name": s["name"], "count": len(found), "fix": s["fix"]})
     # Sentence-length uniformity is structural too.
-    lens = [len(s.split()) for s in SENT_RE.findall(text) if len(s.split()) > 2]
+    lens = [len(s.split()) for s in SENT_RE.findall(spoken(text)) if len(s.split()) > 2]
     if len(lens) >= 4:
         mean = sum(lens) / len(lens)
         var = sum((n - mean) ** 2 for n in lens) / len(lens)
@@ -203,7 +237,12 @@ def restore_capitals(original, text):
     starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-z])", original)
     if not starts or sum(1 for c in starts if c.isupper()) * 2 < len(starts):
         return text
-    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))\s*([a-z])(?![A-Z])",
+    # A line break only starts a sentence for writers who open every line with
+    # a capital. A script written one beat per line breaks mid-sentence ("and
+    # Claude turns them into scripts"), and capitalising there rewrites it.
+    line_starts = re.findall(r"(?m)^[ \t]*([A-Za-z])", original)
+    after_break = r"|(?<=\n)" if all(c.isupper() for c in line_starts) else ""
+    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)" + after_break + r")\s*([a-z])(?![A-Z])",
                   lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
 
 
@@ -213,13 +252,23 @@ def humanize(text, lex):
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
     text, lexi = pass_lexical(text, lex)
-    text = restore_capitals(raw_for_case, text)
+    dashed = any(h["name"][0] in "—–" for h in typo)
+    deleted = any(h["replace"] == "(deleted)" for h in lexi)
+    if dashed or deleted:
+        text = tidy(text)
+    if deleted:
+        text = restore_capitals(raw_for_case, text)
     text = restore_urls(text, urls)
+    before = raw_for_case.strip().split("\n")
+    after = text.strip().split("\n")
+    changed = sum(1 for a, b in zip(before, after) if a.rstrip() != b.rstrip())
     return text.strip() + "\n", {
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
         "structures": scan_structures(text, lex),
+        "lines": {"changed": changed + abs(len(before) - len(after)),
+                  "total": len(before)},
     }
 
 
@@ -235,6 +284,10 @@ def render_report(report, out=sys.stderr):
     tells = len(report["structures"])
     print(f"{total} machine artefact{'' if total == 1 else 's'} removed, "
           f"{tells} structural tell{'' if tells == 1 else 's'} flagged for rewrite", file=out)
+    lines = report.get("lines")
+    if lines:
+        print(f"{lines['changed']} of {lines['total']} line{'' if lines['total'] == 1 else 's'} "
+              "changed", file=out)
 
     if report["invisible"]:
         head("1. INVISIBLE CHARACTERS")
@@ -252,7 +305,7 @@ def render_report(report, out=sys.stderr):
         head("4. STRUCTURAL TELLS  (not auto-fixed - rewrite these yourself)")
         for h in report["structures"]:
             print(f"  {h['count']:>3}x  {h['name']}\n        {h['fix']}", file=out)
-    if not any(report.values()):
+    if not any(report[k] for k in ("invisible", "typographic", "lexical", "structures")):
         head("CLEAN")
         print("  Nothing to strip.", file=out)
     print("", file=out)

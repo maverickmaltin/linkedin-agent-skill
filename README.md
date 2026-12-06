@@ -227,6 +227,10 @@ Everything above is Jake's work. Changes in this copy, Dec 2026:
   twice, spelled-out numbers ("five times") count as specifics like digits do,
   and deleting a phrase no longer leaves stray punctuation behind ("But,
   that's").
+- **Fixes from a second run:** the humanizer no longer drops the comma at the
+  end of a line or capitalises a line that carries on a sentence, and it now
+  says how many lines it changed. Names like ChatGPT, GitHub and LinkedIn
+  count as specifics (hashtags don't).
 
 ## Credit
 

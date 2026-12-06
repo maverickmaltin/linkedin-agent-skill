@@ -37,7 +37,9 @@ WORD_RE = re.compile(r"[A-Za-z']+")
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
-PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# Names: "Claude", and camel case like ChatGPT, GitHub, LinkedIn and YouTube.
+# A name inside a hashtag or a handle is not a specific: hashtag walls are a tell.
+PROPER = re.compile(r"(?<![.!?]\s)(?<!^)(?<![#@])\b[A-Z][a-z](?:[a-z]+|[a-z]*[A-Z][A-Za-z]*)\b", re.MULTILINE)
 # "five times" is as concrete as "5 times". "one" is left out: it is a pronoun
 # far more often than a number.
 NUMBER_WORDS = re.compile(
@@ -182,9 +184,29 @@ def plain(text):
     return re.sub(r"\s*—\s*", ", ", text)
 
 
+def spoken(text):
+    """Lines broken mid-sentence, read as the one sentence they are.
+
+    Scripts are written one beat per line. A line that ends on a comma, or on
+    no punctuation with the next line carrying on in lower case, is one
+    sentence: scoring every beat as its own sentence makes any script look
+    machine-even.
+    """
+    out = []
+    for line in text.split("\n"):
+        prev = out[-1].rstrip() if out else ""
+        nxt = line.lstrip()
+        if prev and nxt and (prev.endswith(",")
+                             or (prev[-1] not in ".!?:;" and nxt[0].islower())):
+            out[-1] = prev + " " + nxt
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
 def run(text, lex):
     results = {}
-    seen = plain(text)
+    seen = spoken(plain(text))
     results["BURSTINESS"] = check_burstiness(seen)
     results["SPECIFICITY"] = check_specificity(seen)
     results["SLOP DENSITY"] = check_slop(seen, lex)
