@@ -35,6 +35,8 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+sys.path.insert(0, HERE)
+from structures import find_tells  # noqa: E402
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
@@ -203,15 +205,8 @@ def spoken(text):
 
 
 def scan_structures(text, lex):
-    flags = []
-    for s in lex["structures"]:
-        try:
-            pattern = re.compile(s["regex"], re.MULTILINE)
-        except re.error:
-            continue
-        found = pattern.findall(text)
-        if found:
-            flags.append({"name": s["name"], "count": len(found), "fix": s["fix"]})
+    flags = [{"name": t["name"], "count": t["count"], "fix": t["fix"]}
+             for t in find_tells(text, lex)]
     # Sentence-length uniformity is structural too.
     lens = [len(s.split()) for s in SENT_RE.findall(spoken(text)) if len(s.split()) > 2]
     if len(lens) >= 4:

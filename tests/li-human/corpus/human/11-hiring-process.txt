@@ -1,0 +1,8 @@
+Changed our hiring process for engineers this year. We dropped the take-home and do a 90 minute paid pairing session instead, $150 flat.
+
+Results so far, 23 candidates:
+- offer accept rate went from 55% to 80%
+- time to hire is about 9 days shorter
+- we did make one bad hire, so it's not magic
+
+The candidates we lost under the old process were mostly people with kids who didn't have a free weekend. That alone was worth it.

@@ -26,7 +26,8 @@ working folder.
 
 Both read `slop.json`, which is the lexicon: 100+ stock words and phrases with
 plain-English replacements, 17 invisible character classes, 11 typographic
-substitutions, and 11 structural tells. It is meant to be edited. If the user
+substitutions, and 14 structural tells (`structures.py` adds the ones a
+regex can't see). It is meant to be edited. If the user
 has a word they always use that the lexicon strips, remove it from the file.
 
 ## What gets fixed automatically
@@ -53,13 +54,26 @@ URLs left untouched.
 Structural tells get **flagged, not rewritten**, because changing the shape of
 a sentence needs judgement:
 
-- "It's not just X, it's Y" and "not only X but also Y"
-- Rule-of-three triads
-- Rhetorical one-word question lines: "The result?"
+- "It's not just X, it's Y", "They don't just X. They Y." and "not only X
+  but also Y"
+- Negate, then reframe: "It isn't about X. It's about Y."
+- "X is more than a title. It's a mindset."
+- Parallel runs: three short sentences opening on the same word ("They
+  build trust. They create space. They empower people.")
+- Fragment triads: "Clarity. Focus. Growth."
+- "No X. No Y. Just Z."
+- Staged reveals: "The result?" and "Why?" lines
+- Announcement openers: "Here's the thing:", "Let that sink in."
 - Rocket, fire, bulb, sparkle and dart emoji
 - Hashtag walls
-- Reflex engagement bait: "Thoughts?", "Agree?", "Who else?"
+- Reflex engagement bait: "Thoughts?", "Agree?", "I'd love to hear your
+  thoughts", "What's one lesson you've learned...?"
+- Repost and follow-for-more calls to action
 - Uniform sentence length and uniform bullet length
+
+Two or more structural tells and `detect.py` won't give a PASS, whatever the
+five scores say. One is a nudge: people write "it wasn't just the money, it
+was the hours" too, so read it before rewriting.
 
 That list is your job. Rewrite each flagged line by hand, keeping the meaning,
 then re-run `detect.py`. This is the part that moves the score from REVIEW to

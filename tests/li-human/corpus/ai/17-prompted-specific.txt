@@ -1,0 +1,9 @@
+Lost a $40k renewal on Tuesday. The client's new VP wanted a vendor with SOC 2 and we're still 8 weeks out.
+
+I'd known about the audit gap since March. I told myself it wouldn't come up until next year's cycle.
+
+It came up.
+
+What I'm changing: any known gap that could kill a renewal now goes on the account plan with a date, and the account owner has to say out loud on the Monday call whether it's still on track.
+
+Cheap fix. Expensive lesson.

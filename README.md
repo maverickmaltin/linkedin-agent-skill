@@ -132,10 +132,14 @@ python3 skills/li-human/detect.py before.txt after.txt # prove the delta
   and URLs untouched. It lives in
   [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
 
-**What gets flagged instead of fixed:** "It's not just X, it's Y", rule-of-three
-triads, one-word rhetorical questions, hashtag walls, reflex engagement bait,
-uniform sentence length. Changing the shape of a sentence needs judgement, so
-those are handed back for a rewrite rather than mangled by a regex.
+**What gets flagged instead of fixed:** "It's not just X, it's Y", "It isn't
+about X. It's about Y.", "X is more than a title. It's a mindset.", runs of
+"They build. They create. They empower.", "Clarity. Focus. Growth.", staged
+"The result?" lines, "Here's the thing:", "No X. No Y. Just Z.", engagement
+bait, repost-and-follow calls to action, hashtag walls, uniform sentence
+length. Changing the shape of a sentence needs judgement, so those are handed
+back for a rewrite rather than mangled by a regex. Two or more of them and the
+draft can't PASS, whatever its scores.
 
 **The five checks**, scored 0-100, higher is more human:
 
@@ -202,12 +206,48 @@ your name. If a draft needs a number you have not given, it comes back with
 
 ```
 skills/li-post/hooks.json        21 hook formulas: template, example, what it is for, how it gets ruined
-skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 11 structural tells
+skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 14 structural tells
+skills/li-human/structures.py    the structural checks both scripts share
 skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
+tests/li-human/                  the test set for the humanizer (below)
 ```
+
+## Testing the humanizer
+
+`tests/li-human/` holds the evidence for the structural checks, and it isn't
+installed with the skills.
+
+```bash
+python3 tests/li-human/eval.py       # tell cases + corpus numbers
+python3 tests/li-human/eval.py -v    # plus one line per post
+```
+
+- `tells.json`: for each structural tell, lines it must catch and lines it
+  must leave alone. Any miss fails the run. Add a line before changing a regex.
+- `corpus/ai/` and `corpus/human/`: 20 labelled posts each. The run reports
+  how many on each side get flagged.
+
+Results on this set:
+
+| | AI posts flagged | human posts flagged |
+| --- | --- | --- |
+| 1+ structural tell, before this change | 25% | 0% |
+| 1+ structural tell, now | 85% | 5% |
+| 2+ structural tells, now | 55% | 0% |
+| `detect.py` verdict not PASS, now | 95% | **60%** |
+
+Read those numbers with two caveats. The "human" posts were written to
+resemble real ones, not collected from LinkedIn, and the same person wrote
+the checks and the posts, so they flatter the checks. And the last row is
+the real problem: `detect.py` sends 12 of 20 human posts to REVIEW or
+FLAGGED: 10 on BURSTINESS, 2 on SPECIFICITY, none on the structural
+checks. Short, plain human posts score badly. Until that's fixed, treat the
+verdict as a prompt to look, not as a judgement. To test with your own posts,
+put them in `DIR/ai` and `DIR/human` and run
+`eval.py --corpus DIR`.
 
 ## What's different in this copy
 

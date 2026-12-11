@@ -31,6 +31,8 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+sys.path.insert(0, HERE)
+from structures import find_tells  # noqa: E402
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 WORD_RE = re.compile(r"[A-Za-z']+")
@@ -141,16 +143,9 @@ def check_voice(text, lex):
     per100 = 100 / len(w)
     contractions = len(CONTRACTIONS.findall(text)) * per100
     person = len(PRONOUNS.findall(text)) * per100
-    tells = 0
-    names = []
-    for s in lex["structures"]:
-        try:
-            n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
-        except re.error:
-            continue
-        if n:
-            tells += n
-            names.append(s["id"])
+    found = find_tells(text, lex)
+    tells = sum(t["count"] for t in found)
+    names = [t["id"] for t in found]
     bullets = [len(b.split()) for b in re.findall(r"(?m)^\s*[-*•]\s+(.+)$", text)]
     uniform = (len(bullets) >= 3 and statistics.pstdev(bullets) < 1.6)
     score = (scale(contractions, human=3.0, machine=0.0) * 0.35
@@ -165,6 +160,8 @@ def check_voice(text, lex):
         detail += " [" + ", ".join(names) + "]"
     return clamp(score), detail
 
+
+TELLS_BLOCK_PASS = 2
 
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
@@ -217,6 +214,13 @@ def run(text, lex):
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
     verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
         "REVIEW" if overall >= 50 else "FLAGGED")
+    # Two or more structural tells and the draft can't PASS, whatever the
+    # numbers say. In the test set (tests/li-human), no human post had two;
+    # over half the AI posts did. One tell is a nudge: people write
+    # "it wasn't just the money, it was..." too.
+    tells = sum(t["count"] for t in find_tells(seen, lex))
+    if verdict == "PASS" and tells >= TELLS_BLOCK_PASS:
+        verdict = "REVIEW"
     return results, overall, verdict
 
 
@@ -237,7 +241,11 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
     if verdict != "PASS":
         weakest = min(CHECKS, key=lambda c: results[c][0])
-        print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
+        if (overall >= 70 and results[weakest][0] >= 55):
+            print(f"\n  The numbers pass, but {TELLS_BLOCK_PASS}+ structural tells block it."
+                  " Rewrite the tells named under VOICE.", file=out)
+        else:
+            print(f"\n  Weakest signal: {weakest}. Fix that first.", file=out)
     print("", file=out)
 
 

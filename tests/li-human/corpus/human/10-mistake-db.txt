@@ -1,0 +1,5 @@
+I dropped a production table on my second day at my first job. 2014, MySQL, no backups that anyone could find for about 40 terrifying minutes.
+
+My lead, Sam, sat next to me while we restored it from a replica. He didn't say a word about it until we were done, then he said "ok, now you'll never do that again" and went to lunch.
+
+I've thought about that a lot since I started managing people. Most of what I'd want to say in that moment is for me, not for them.

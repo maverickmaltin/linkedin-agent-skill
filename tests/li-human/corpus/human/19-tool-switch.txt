@@ -1,0 +1,7 @@
+Moved our 14-person team from Jira to Linear in about a weekend. Ask me anything.
+
+Good: people actually update tickets now. Triage takes 15 minutes on Monday instead of an hour.
+
+Bad: our reporting broke. The finance team had a whole dashboard pulling from Jira I didn't know existed until Wednesday, when Laura asked where her burndown chart went.
+
+Check who's reading your data before you move it. I learned that one the slightly painful way.
