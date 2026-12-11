@@ -163,25 +163,28 @@ fragments and varies more than people do, so on its own it can't call a
 post. BURSTINESS and SPECIFICITY are both pulled toward a neutral 50 on
 short posts, where there isn't enough text to judge.
 
-Run against a deliberately terrible draft:
+Run against `tests/li-human/corpus/ai/01-leadership-mindset.txt`, a stock
+"leadership is more than a title. It's a mindset." post:
 
 ```
-  BURSTINESS    ##################......  73.0
-  SPECIFICITY   ######################## 100.0
-  SLOP DENSITY  ........................   0.0    19 stock terms, 24.1 per 100 words
-  FINGERPRINT   ........................   0.0    1 invisible, 1 em dash, 3 curly quote
-  VOICE         ########................  33.3    3 structural tells
+  BURSTINESS    ##########..............  41.5
+  SPECIFICITY   #.......................   4.4    0 concrete markers
+  SLOP DENSITY  ........................   0.0    3 stock terms, 4.1 per 100 words
+  FINGERPRINT   ######################## 100.0
+  VOICE         #################.......  70.0    7 structural tells
   ------------------------------------------------------------
-  HUMAN SCORE   ######..................  24.8   FLAGGED
+  HUMAN SCORE   ######..................  25.9   FLAGGED
 ```
 
 After `humanize.py`, with the flagged structures still unrewritten:
 
 ```
-  HUMAN SCORE   #################.......  69.7   REVIEW    (+44.9)
+  25.9 FLAGGED  ->  41.5 FLAGGED   (+15.6)
 ```
 
-The last stretch to PASS is the part the script deliberately leaves to you.
+Still FLAGGED, and it should be. The script removed the stock phrases, but
+the post still says nothing specific and is built from template shapes. No
+script fixes that: a real number, a name and one rewritten sentence do.
 
 ## The fine print, which is the honest part
 
