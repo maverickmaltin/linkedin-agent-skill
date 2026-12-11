@@ -113,9 +113,12 @@ behalf, and do not tell a user their text is undetectable.
 
 1. `humanize.py draft.txt -o clean.txt --report`
 2. Read the structural flags. Rewrite those lines yourself. Then read each
-   swap in its sentence: the script swaps words without reading the
-   sentence, so "a total game-changer" comes out "a total big deal". Fix
-   any that read wrong.
+   swap in its sentence: the script fixes "a"/"an" but otherwise swaps
+   words without reading the sentence, so "a total game-changer" comes out
+   "a total big deal" and "took a deep dive into" comes out "took a
+   breakdown into". Fix any that read wrong. Words under "CHECK THESE
+   WORDS" weren't swapped because they have a plain meaning too: change
+   them only where they're filler.
 3. `detect.py draft.txt clean.txt` to show the before and after.
 4. If the verdict is not PASS, fix the weakest check named in the output and
    go again. Two rounds is normal. Five means the draft was written by

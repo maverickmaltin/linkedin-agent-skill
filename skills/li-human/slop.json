@@ -1,6 +1,6 @@
 {
   "version": "1.2",
-  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours.",
+  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours. Entries with \"mode\": \"flag\" have an everyday meaning too, so humanize.py reports them instead of swapping; detect.py still counts them.",
   "invisible": [
     {
       "cp": "U+200B",
@@ -169,7 +169,8 @@
     {
       "find": "leverage",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "leveraging",
@@ -189,7 +190,8 @@
     {
       "find": "harness",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "embark on",
@@ -199,7 +201,8 @@
     {
       "find": "foster",
       "replace": "build",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "facilitate",
@@ -214,7 +217,8 @@
     {
       "find": "unlock",
       "replace": "get",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "elevate",
@@ -254,16 +258,18 @@
     {
       "find": "curate",
       "replace": "pick",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "curated",
       "replace": "picked",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "empower",
-      "replace": "let",
+      "replace": "help",
       "family": "verbs"
     },
     {
@@ -304,7 +310,8 @@
     {
       "find": "vital",
       "replace": "important",
-      "family": "adjectives"
+      "family": "adjectives",
+      "mode": "flag"
     },
     {
       "find": "comprehensive",
@@ -384,7 +391,8 @@
     {
       "find": "profound",
       "replace": "big",
-      "family": "adjectives"
+      "family": "adjectives",
+      "mode": "flag"
     },
     {
       "find": "remarkable",
@@ -404,17 +412,20 @@
     {
       "find": "realm",
       "replace": "world",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "landscape",
       "replace": "market",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "journey",
       "replace": "process",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "testament to",
@@ -424,12 +435,14 @@
     {
       "find": "cornerstone",
       "replace": "base",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "beacon",
       "replace": "signal",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "paradigm",
@@ -444,7 +457,8 @@
     {
       "find": "ecosystem",
       "replace": "system",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "treasure trove",
@@ -464,7 +478,8 @@
     {
       "find": "arsenal",
       "replace": "set",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "north star",

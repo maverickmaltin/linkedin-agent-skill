@@ -121,6 +121,27 @@ def main():
         for t, line in tripped:
             print(f"     {t:<16} {line!r}")
 
+    # 1b. Humanizer output cases
+    hcases_path = os.path.join(HERE, "humanize_cases.json")
+    if os.path.exists(hcases_path):
+        hum = load_module("humanize_under_test", os.path.join(skill, "humanize.py"))
+        hdata = json.load(open(hcases_path, encoding="utf-8"))
+        limits = {c["input"] for c in hdata.get("known_limits", [])}
+        hfail, htotal = [], 0
+        for c in hdata["cases"]:
+            out = hum.humanize(c["input"], json.load(open(os.path.join(skill, "slop.json"),
+                                                          encoding="utf-8")))[0].strip()
+            if c["input"] in limits:
+                continue
+            htotal += 1
+            if out != c["expect"]:
+                hfail.append((c["input"], c["expect"], out))
+        print(f"\n1b. HUMANIZE CASES  {htotal - len(hfail)}/{htotal} correct"
+              + (f", {len(limits)} known limit(s) not scored" if limits else ""))
+        for inp, exp, out in hfail:
+            print(f"   in:   {inp!r}\n   want: {exp!r}\n   got:  {out!r}")
+        failures = failures + [("humanize", "", i) for i, _, _ in hfail]
+
     # 2. Corpus
     corpus = read_corpus(args.corpus)
     stats = {}

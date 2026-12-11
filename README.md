@@ -131,6 +131,10 @@ python3 skills/li-human/detect.py before.txt after.txt # prove the delta
   today's fast-paced world", "let that sink in" - with capitalisation preserved
   and URLs untouched. It lives in
   [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
+  "a"/"an" in front of a swapped word is corrected ("a crucial step" becomes
+  "an important step"). Words with an everyday meaning too (leverage,
+  journey, landscape, ecosystem, Arsenal...) aren't swapped: they're listed
+  for you to check, because "we have leverage" must not become "we have use".
 
 **What gets flagged instead of fixed:** "It's not just X, it's Y", "It isn't
 about X. It's about Y.", "X is more than a title. It's a mindset.", runs of
@@ -232,6 +236,9 @@ python3 tests/li-human/eval.py -v    # plus one line per post
 
 - `tells.json`: for each structural tell, lines it must catch and lines it
   must leave alone. Any miss fails the run. Add a line before changing a regex.
+- `humanize_cases.json`: inputs and the exact text `humanize.py` must
+  return, for the swaps that used to write broken English ("a important",
+  "let people to grow", "My process at Set"). Any miss fails the run.
 - `corpus/ai/` and `corpus/human/`: 20 labelled posts each. The run reports
   how many on each side get flagged.
 

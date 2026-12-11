@@ -1,0 +1,18 @@
+{
+  "note": "humanize.py output for each input must equal 'expect' exactly. These are the swaps that used to write broken English. Add a case before changing a swap in slop.json.",
+  "cases": [
+    {"input": "That was a crucial step.", "expect": "That was an important step."},
+    {"input": "A crucial step.", "expect": "An important step."},
+    {"input": "An innovative idea.", "expect": "A new idea."},
+    {"input": "It was an invaluable lesson.", "expect": "It was a useful lesson."},
+    {"input": "That was a crucial game-changer.", "expect": "That was an important big deal."},
+    {"input": "They empower people to grow.", "expect": "They help people to grow."},
+    {"input": "We have leverage in this deal.", "expect": "We have leverage in this deal."},
+    {"input": "My journey at Arsenal started in 2019.", "expect": "My journey at Arsenal started in 2019."},
+    {"input": "We leverage a robust pipeline.", "expect": "We leverage a solid pipeline."},
+    {"input": "I took a deep dive into it.", "expect": "I took a breakdown into it."}
+  ],
+  "known_limits": [
+    {"input": "I took a deep dive into it.", "why": "\"took a breakdown into it\" is grammatical nonsense: the swap can't rephrase the verb around it. Read every swap in its sentence."}
+  ]
+}
