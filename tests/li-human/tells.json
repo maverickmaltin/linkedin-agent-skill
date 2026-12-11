@@ -1,0 +1,169 @@
+{
+  "note": "Per-tell cases. Every 'catch' line must trip the tell named; every 'pass' line must not trip it. Add a line here before you change a regex, and run eval.py. 'known_limits' are lines a person wrote that a tell still trips, because the shape is the same: eval.py reports them but does not fail on them.",
+  "cases": {
+    "not-just": {
+      "catch": [
+        "It's not just a tool, it's a mindset.",
+        "It’s not just a tool — it’s a mindset.",
+        "Great leaders don't just manage teams. They empower people.",
+        "This isn't merely a rebrand; it is a reset.",
+        "We didn't simply cut costs, we rebuilt the model.",
+        "AI is not just a trend. It's the new baseline."
+      ],
+      "pass": [
+        "I'm not just a number to them.",
+        "Not just yet.",
+        "We're not just going to ignore it.",
+        "Just ship it."
+      ]
+    },
+    "not-only": {
+      "catch": [
+        "Not only did it save time, but it also cut errors by half.",
+        "This approach is not only faster but also cheaper."
+      ],
+      "pass": [
+        "I was the only one not in the room.",
+        "It's the only thing I'd not change."
+      ]
+    },
+    "negate-reframe": {
+      "catch": [
+        "Success isn't about working harder. It's about working smarter.",
+        "Leadership is not about titles, it's about trust.",
+        "This isn't a hiring problem. It's a retention problem.",
+        "Branding isn't for you — it's for your customer."
+      ],
+      "pass": [
+        "It isn't about the money for me, honestly.",
+        "This is not a drill.",
+        "I'm not a morning person. My calendar doesn't care.",
+        "She wasn't about to let it go."
+      ]
+    },
+    "more-than": {
+      "catch": [
+        "Leadership is more than a title. It's a mindset.",
+        "Your network is so much more than a list of contacts. It's your safety net.",
+        "Feedback is more than criticism, it's a gift."
+      ],
+      "pass": [
+        "It cost more than the laptop.",
+        "We hired more than we fired this year, which is new.",
+        "That's more than I made in 2019."
+      ]
+    },
+    "staged-reveal": {
+      "catch": [
+        "We cut the meeting. The result? Shipping went up 40%.",
+        "The result?",
+        "Why?",
+        "I tried it for a month. The best part? Nobody noticed.",
+        "The kicker?"
+      ],
+      "pass": [
+        "What was the result of the audit?",
+        "Why did nobody tell me this in 2019?",
+        "Did it work? Kind of.",
+        "The result was fine, not great."
+      ]
+    },
+    "reveal-opener": {
+      "catch": [
+        "Here's the thing: nobody reads your About section.",
+        "Here’s the truth. Most decks are too long.",
+        "Let that sink in.",
+        "Read that again.",
+        "Here's what I learned from 100 cold calls:",
+        "I lost the client. Here's why:"
+      ],
+      "pass": [
+        "Here's the deck from Tuesday if you want it.",
+        "Here's how I'd price it if I did it again, roughly 2x.",
+        "The thing is broken again.",
+        "I read that again on the train and laughed."
+      ]
+    },
+    "neg-parallel": {
+      "catch": [
+        "No fluff. No filler. Just results.",
+        "No meetings, no slides, just a shared doc.",
+        "No jargon. No hype. No gatekeeping. Just the playbook."
+      ],
+      "pass": [
+        "No, I didn't. Just forgot.",
+        "There was no plan and no budget, and somehow we shipped it."
+      ]
+    },
+    "fragment-triad": {
+      "catch": [
+        "Clarity. Focus. Growth.",
+        "Ship it. Measure it. Repeat.",
+        "Show up. Do the work. Stay humble."
+      ],
+      "pass": [
+        "Yes. Done.",
+        "We shipped it on Friday. Nobody noticed. Fine by me, honestly.",
+        "Dana said no."
+      ]
+    },
+    "engagement-bait": {
+      "catch": [
+        "Agree?",
+        "Thoughts?",
+        "What's one lesson you've learned about leadership?",
+        "I'd love to hear your thoughts in the comments.",
+        "Let me know in the comments.",
+        "Drop a 🙋 below if this resonates.",
+        "Who else has been there?",
+        "What would you add?"
+      ],
+      "pass": [
+        "If you've lost a deal over tone, what tipped it for you?",
+        "Has anyone used Ramp for a 30-person team? Worth the switch from Brex?",
+        "My thoughts are still a mess on this one."
+      ]
+    },
+    "follow-cta": {
+      "catch": [
+        "♻️ Repost to help someone in your network.",
+        "Follow me for more tips on leadership.",
+        "Save this post for later.",
+        "P.S. Repost if this helped."
+      ],
+      "pass": [
+        "I'll follow up on Friday with the numbers.",
+        "We saved this client by calling them, not emailing."
+      ]
+    },
+    "in-summary": {
+      "catch": [
+        "In conclusion, consistency beats intensity.",
+        "The bottom line: ship more."
+      ],
+      "pass": [
+        "We hit the bottom line target in Q3.",
+        "I'll summarise the call for Priya tomorrow."
+      ]
+    },
+    "anaphora": {
+      "catch": [
+        "They build trust. They create space. They empower people.",
+        "You show up.\nYou do the work.\nYou get better.",
+        "We listened. We learned. We adapted. We grew.",
+        "It's simple. It's scalable. It's fast."
+      ],
+      "pass": [
+        "I called. I asked why. I waited three days for an answer.",
+        "They said no. We tried again in March. They said yes.",
+        "We shipped in May. We shipped again in June, which was a mistake because the billing migration was still half done."
+      ]
+    }
+  },
+  "known_limits": {
+    "not-just": [
+      "He wasn't just late, he was 40 minutes late, and he brought donuts.",
+      "It wasn't just the niche that was the problem, it was having 60% of revenue in 5 accounts."
+    ]
+  }
+}

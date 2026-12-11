@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours.",
+  "version": "1.2",
+  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours. Entries with \"mode\": \"flag\" have an everyday meaning too, so humanize.py reports them instead of swapping; detect.py still counts them.",
   "invisible": [
     {
       "cp": "U+200B",
@@ -169,7 +169,8 @@
     {
       "find": "leverage",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "leveraging",
@@ -189,7 +190,8 @@
     {
       "find": "harness",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "embark on",
@@ -199,7 +201,8 @@
     {
       "find": "foster",
       "replace": "build",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "facilitate",
@@ -214,7 +217,8 @@
     {
       "find": "unlock",
       "replace": "get",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "elevate",
@@ -254,16 +258,18 @@
     {
       "find": "curate",
       "replace": "pick",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "curated",
       "replace": "picked",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "empower",
-      "replace": "let",
+      "replace": "help",
       "family": "verbs"
     },
     {
@@ -304,7 +310,8 @@
     {
       "find": "vital",
       "replace": "important",
-      "family": "adjectives"
+      "family": "adjectives",
+      "mode": "flag"
     },
     {
       "find": "comprehensive",
@@ -384,7 +391,8 @@
     {
       "find": "profound",
       "replace": "big",
-      "family": "adjectives"
+      "family": "adjectives",
+      "mode": "flag"
     },
     {
       "find": "remarkable",
@@ -404,17 +412,20 @@
     {
       "find": "realm",
       "replace": "world",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "landscape",
       "replace": "market",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "journey",
       "replace": "process",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "testament to",
@@ -424,12 +435,14 @@
     {
       "find": "cornerstone",
       "replace": "base",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "beacon",
       "replace": "signal",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "paradigm",
@@ -444,7 +457,8 @@
     {
       "find": "ecosystem",
       "replace": "system",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "treasure trove",
@@ -464,7 +478,8 @@
     {
       "find": "arsenal",
       "replace": "set",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "north star",
@@ -717,39 +732,69 @@
   "structures": [
     {
       "id": "not-just",
-      "regex": "(?i)\\bit'?s not (?:just|only) [^.!?\\n]{2,60}[,.] it'?s\\b",
-      "name": "\"It's not just X, it's Y\"",
+      "regex": "(?i)(?:\\bnot|n't)\\s+(?:just|merely|simply)\\b[^.!?\\n]{1,80}?[.;:!,]\\s*(?:but\\s+)?(?:it|this|that|they|we|you|he|she|i)\\b(?!\\s*[.!?])",
+      "name": "\"It's not just X, it's Y\" / \"They don't just X. They Y.\"",
       "fix": "Say the one thing you actually mean. Delete the setup half."
     },
     {
       "id": "not-only",
-      "regex": "(?i)\\bnot only\\b[^.!?\\n]{2,80}\\bbut also\\b",
+      "regex": "(?i)\\bnot only\\b[^.!?\\n]{2,80}\\bbut\\b",
       "name": "\"Not only X but also Y\"",
       "fix": "Split into two sentences, or drop the weaker half."
     },
     {
-      "id": "isnt-about",
-      "regex": "(?i)\\b(?:this|it) is(?:n'?t| not) about [^.!?\\n]{2,60}[.!] it'?s about\\b",
-      "name": "\"It isn't about X. It's about Y.\"",
+      "id": "negate-reframe",
+      "regex": "(?i)(?:\\bnot|n't)\\s+(?:about|for|a|an)\\s[^.!?\\n]{1,60}?[.;:!,]\\s*(?:but\\s+)?(?:it|this|that|they)(?:'s|'re|\\s+is|\\s+are|\\s+was|\\s+were)\\s+(?:about|for|a|an|the|all about)\\b",
+      "name": "Negate, then reframe: \"It isn't about X. It's about Y.\"",
       "fix": "Lead with Y. The reversal is the tell."
     },
     {
-      "id": "the-result",
-      "regex": "(?i)^\\s*(?:the result|the best part|the kicker|the catch)\\?\\s*$",
-      "name": "One-word rhetorical question line",
-      "fix": "Answer it inline instead of staging a reveal."
+      "id": "more-than",
+      "regex": "(?i)\\b(?:is|are|'s|'re)\\s+(?:so\\s+)?(?:much\\s+)?more than\\s+(?:just\\s+)?(?:a|an|the|your|our|my)?\\s*[^.!?\\n]{1,40}?[.;:!,]\\s*(?:it|this|that|they)(?:'s|'re|\\s+is|\\s+are)\\b",
+      "name": "\"X is more than a title. It's a mindset.\"",
+      "fix": "Say what it is. Skip what it's more than."
     },
     {
-      "id": "heres-what",
-      "regex": "(?i)\\bhere'?s what (?:i|we) learned\\b",
-      "name": "\"Here's what I learned\"",
-      "fix": "State the lesson. Skip the announcement."
+      "id": "staged-reveal",
+      "regex": "(?m)(?:^[ \\t]*(?i:why|how|the answer|what happened next|and then|the result|the results|the catch|the kicker|the twist|the secret|the lesson|the takeaway|the best part|the worst part|the difference|the problem|the truth|the outcome|the real reason|the reason)\\?[ \\t]*$|(?<=[.!][ \\t])(?:The|My|Our|Their)\\s+(?:[a-z]+\\s+)?(?:result|results|answer|catch|kicker|twist|secret|lesson|takeaway|part|difference|problem|truth|outcome|reason|fix|verdict)\\?\\s+(?=[A-Z0-9\\\"]))",
+      "name": "Staged reveal: \"The result?\"",
+      "fix": "Give the result in the sentence. Don't stage it."
     },
     {
-      "id": "triad",
-      "regex": "(?i)\\b\\w+, \\w+, and \\w+\\.",
-      "name": "Rule-of-three triad",
-      "fix": "Two items or four. Three is the model's default rhythm."
+      "id": "reveal-opener",
+      "regex": "(?im)(?:^|(?<=[.!?][ \\t]))[ \\t]*(?:here'?s (?:the (?:thing|truth|kicker|deal|secret|catch|reality|twist|part nobody)|what (?:i|we) (?:learned|discovered|realized)|what (?:nobody|no one) (?:tells|talks about|told)|the lesson|(?:why|how)(?=\\s*[:.\\n]))|the truth is|let that sink in|read that again|let me explain|i'?ll say it again|let me be clear)\\b",
+      "name": "Announcement opener: \"Here's the thing:\"",
+      "fix": "Cut the announcement and start with the point."
+    },
+    {
+      "id": "neg-parallel",
+      "regex": "(?i)\\bno\\s+[^.!?\\n,]{1,30}[.,]\\s+no\\s+[^.!?\\n,]{1,30}[.,]\\s+(?:no\\s+[^.!?\\n,]{1,30}[.,]\\s+)?(?:just|only)\\b",
+      "name": "\"No X. No Y. Just Z.\"",
+      "fix": "Say Z. The two negations are padding."
+    },
+    {
+      "id": "fragment-triad",
+      "regex": "(?m)^[ \\t]*(?:[A-Z][a-z'-]*(?:[ \\t]+[a-z'-]+){0,2}[.!][ \\t]+){2,}[A-Z][a-z'-]*(?:[ \\t]+[a-z'-]+){0,2}[.!][ \\t]*$",
+      "name": "Fragment triad: \"Clarity. Focus. Growth.\"",
+      "fix": "One of them is the point. Write a sentence about that one."
+    },
+    {
+      "id": "engagement-bait",
+      "regex": "(?im)(?:\\b(?:agree|thoughts|am i wrong|what do you think|what'?s your take|what would you add|anyone else|who else[^?\\n]{0,40})\\?|\\bi'?d love to hear (?:your|from|how|what)|\\blet me know (?:in the comments|below|your thoughts|what you think)|\\bdrop (?:a|an|your) [^.\\n]{1,30} (?:below|in the comments)|\\b(?:comment|share) (?:below|your thoughts)|\\bwhat'?s (?:one|the one|your (?:biggest|favorite|favourite|go-to|best)) [^?\\n]{1,60}\\?)",
+      "name": "Reflex engagement bait",
+      "fix": "Ask a question only you could ask, about the specific thing above it."
+    },
+    {
+      "id": "follow-cta",
+      "regex": "(?i)♻|\\brepost (?:this|if|to)\\b|\\bfollow (?:me )?for more\\b|\\bsave this (?:post|for later)\\b|\\bp\\.?s\\.?,? (?:follow|repost)\\b",
+      "name": "Repost / follow-for-more call to action",
+      "fix": "Cut it. It reads as a template, because it is one."
+    },
+    {
+      "id": "in-summary",
+      "regex": "(?im)^\\s*(?:in summary|to summarize|to summarise|in conclusion|the bottom line|bottom line:)\\b",
+      "name": "Essay-closer opener",
+      "fix": "A post does not need a conclusion paragraph."
     },
     {
       "id": "rocket",
@@ -768,18 +813,6 @@
       "regex": "(?i)\\bas an ai\\b|\\bas a language model\\b",
       "name": "Model self-reference",
       "fix": "Delete the sentence."
-    },
-    {
-      "id": "in-summary",
-      "regex": "(?i)^\\s*(?:in summary|to summarize|in conclusion)\\b",
-      "name": "Essay-closer opener",
-      "fix": "A post does not need a conclusion paragraph."
-    },
-    {
-      "id": "engagement-bait",
-      "regex": "(?i)\\b(?:agree\\?|thoughts\\?|who else\\b|am i wrong\\?)\\s*$",
-      "name": "Reflex engagement bait",
-      "fix": "Ask a question only you could ask, about the specific thing above it."
     }
   ]
 }

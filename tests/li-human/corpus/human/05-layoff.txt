@@ -1,0 +1,7 @@
+I got laid off on Thursday along with about 60 other people on the platform team at Corvid.
+
+Not looking for sympathy, honestly the severance is fair and my manager cried more than I did. But I am looking for my next role, ideally backend or infra, Go or Rust, remote or Toronto.
+
+6 years building billing systems. I've been on call for a payments outage at 3am on Black Friday and lived, which I think should count for something.
+
+DMs open. If you're hiring for something adjacent, I'd still love to talk.

@@ -35,6 +35,8 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
+sys.path.insert(0, HERE)
+from structures import find_tells  # noqa: E402
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
@@ -132,26 +134,63 @@ def _match_case(src, repl):
     return repl
 
 
+# "a useful", "a unit", "a one-off": vowel letters that don't take "an".
+_A_ANYWAY = re.compile(r"(?i)^(?:us|uni|one|eu)")
+
+
+def _article_for(word):
+    """The article a replacement needs: "an important", "a useful"."""
+    if word[:1].lower() in "aeiou" and not _A_ANYWAY.match(word):
+        return "an"
+    return "a"
+
+
 def pass_lexical(text, lex):
-    """Replace slop words and phrases. Longest first so phrases win."""
-    hits = []
+    """Replace slop words and phrases. Longest first so phrases win.
+
+    Entries with "mode": "flag" are words with an everyday meaning too
+    ("we have leverage", "my journey", Arsenal). No swap is safe for those,
+    so they're counted and handed back for a person to check, not changed.
+    Returns (text, swapped, flagged).
+    """
+    hits, flagged = [], []
     entries = sorted(lex["phrases"] + lex["words"],
                      key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
         core = r"\b" + re.escape(find).replace(r"\ ", r"\s+") + r"\b"
+        if entry.get("mode") == "flag":
+            n = len(re.findall(core, text, re.IGNORECASE))
+            if n:
+                flagged.append({"find": find, "count": n, "family": entry["family"],
+                                "replace": entry["replace"]})
+            continue
         if not entry["replace"]:
             # A deleted opener takes its own comma or colon with it, or it
             # leaves "But, that's" and "hooks.: right now" behind.
             core += r"[ \t]*[,:]?"
+        else:
+            # Take the article in front along, so it can agree with the new
+            # word: "a crucial step" -> "an important step", not "a important".
+            core = r"(?:\b(?P<art>an?)(?P<gap>\s+))?" + core
         pattern = re.compile(core, re.IGNORECASE)
-        found = pattern.findall(text)
+        found = list(pattern.finditer(text))
         if not found:
             continue
         hits.append({"find": find, "replace": entry["replace"] or "(deleted)",
                      "count": len(found), "family": entry["family"]})
-        text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
-    return text, hits
+
+        def swap(m, repl=entry["replace"]):
+            art = m.groupdict().get("art")
+            if not art:
+                return _match_case(m.group(0), repl)
+            word = m.group(0)[m.end("gap") - m.start():]
+            new_art = _article_for(repl)
+            if art[0].isupper():
+                new_art = new_art.capitalize()
+            return new_art + m.group("gap") + _match_case(word, repl)
+        text = pattern.sub(swap, text)
+    return text, hits, flagged
 
 
 def tidy(text):
@@ -203,15 +242,8 @@ def spoken(text):
 
 
 def scan_structures(text, lex):
-    flags = []
-    for s in lex["structures"]:
-        try:
-            pattern = re.compile(s["regex"], re.MULTILINE)
-        except re.error:
-            continue
-        found = pattern.findall(text)
-        if found:
-            flags.append({"name": s["name"], "count": len(found), "fix": s["fix"]})
+    flags = [{"name": t["name"], "count": t["count"], "fix": t["fix"]}
+             for t in find_tells(text, lex)]
     # Sentence-length uniformity is structural too.
     lens = [len(s.split()) for s in SENT_RE.findall(spoken(text)) if len(s.split()) > 2]
     if len(lens) >= 4:
@@ -251,7 +283,7 @@ def humanize(text, lex):
     text, urls = protect_urls(text)
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
-    text, lexi = pass_lexical(text, lex)
+    text, lexi, lex_flags = pass_lexical(text, lex)
     dashed = any(h["name"][0] in "—–" for h in typo)
     deleted = any(h["replace"] == "(deleted)" for h in lexi)
     if dashed or deleted:
@@ -266,6 +298,7 @@ def humanize(text, lex):
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
+        "lexical_flags": lex_flags,
         "structures": scan_structures(text, lex),
         "lines": {"changed": changed + abs(len(before) - len(after)),
                   "total": len(before)},
@@ -301,11 +334,16 @@ def render_report(report, out=sys.stderr):
         head("3. SLOP LEXICON")
         for h in report["lexical"]:
             print(f"  {h['count']:>3}x  {h['find']}  -> {h['replace']}   [{h['family']}]", file=out)
+    if report.get("lexical_flags"):
+        head("3b. CHECK THESE WORDS  (not swapped: each has a plain meaning too)")
+        for h in report["lexical_flags"]:
+            print(f"  {h['count']:>3}x  {h['find']}   if it's filler, try \"{h['replace']}\"", file=out)
     if report["structures"]:
         head("4. STRUCTURAL TELLS  (not auto-fixed - rewrite these yourself)")
         for h in report["structures"]:
             print(f"  {h['count']:>3}x  {h['name']}\n        {h['fix']}", file=out)
-    if not any(report[k] for k in ("invisible", "typographic", "lexical", "structures")):
+    if not any(report.get(k) for k in ("invisible", "typographic", "lexical",
+                                       "lexical_flags", "structures")):
         head("CLEAN")
         print("  Nothing to strip.", file=out)
     print("", file=out)

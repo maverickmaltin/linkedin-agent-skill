@@ -1,0 +1,5 @@
+Finished "The Goal" by Goldratt on a flight to Denver last week. Late to this one, I know.
+
+The part that stuck: we've been treating our design review as a meeting when it's really the constraint on the whole release. Everything piles up in front of it. Adding engineers just makes the pile bigger.
+
+Trying a change next sprint where Maya does reviews first thing every morning instead of Tuesday and Thursday. Will report back whether it does anything or I've just read a novel and got excited.

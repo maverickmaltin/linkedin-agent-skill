@@ -131,44 +131,60 @@ python3 skills/li-human/detect.py before.txt after.txt # prove the delta
   today's fast-paced world", "let that sink in" - with capitalisation preserved
   and URLs untouched. It lives in
   [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
+  "a"/"an" in front of a swapped word is corrected ("a crucial step" becomes
+  "an important step"). Words with an everyday meaning too (leverage,
+  journey, landscape, ecosystem, Arsenal...) aren't swapped: they're listed
+  for you to check, because "we have leverage" must not become "we have use".
 
-**What gets flagged instead of fixed:** "It's not just X, it's Y", rule-of-three
-triads, one-word rhetorical questions, hashtag walls, reflex engagement bait,
-uniform sentence length. Changing the shape of a sentence needs judgement, so
-those are handed back for a rewrite rather than mangled by a regex.
+**What gets flagged instead of fixed:** "It's not just X, it's Y", "It isn't
+about X. It's about Y.", "X is more than a title. It's a mindset.", runs of
+"They build. They create. They empower.", "Clarity. Focus. Growth.", staged
+"The result?" lines, "Here's the thing:", "No X. No Y. Just Z.", engagement
+bait, repost-and-follow calls to action, hashtag walls, uniform sentence
+length. Changing the shape of a sentence needs judgement, so those are handed
+back for a rewrite rather than mangled by a regex. Two or more of them and the
+draft can't PASS, whatever its scores.
 
 **The five checks**, scored 0-100, higher is more human:
 
 | check | what it measures |
 | --- | --- |
-| BURSTINESS | sentence-length variation. Models write even. |
+| BURSTINESS | sentence-length variation. Advisory: see below. |
 | SPECIFICITY | numbers, names and concrete markers per 100 words |
 | SLOP DENSITY | lexicon hits per 100 words |
 | FINGERPRINT | invisible characters, em dashes, curly quotes per 1,000 |
 | VOICE | contractions, person, structural tells |
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
-because a detector only needs one signal to fire.
+because a detector only needs one signal to fire. BURSTINESS counts toward
+the mean but can never be that weakest signal. Essay-style AI writing keeps
+sentence lengths even, but LinkedIn-style AI writing is full of one-line
+fragments and varies more than people do, so on its own it can't call a
+post. BURSTINESS and SPECIFICITY are both pulled toward a neutral 50 on
+short posts, where there isn't enough text to judge.
 
-Run against a deliberately terrible draft:
+Run against `tests/li-human/corpus/ai/01-leadership-mindset.txt`, a stock
+"leadership is more than a title. It's a mindset." post:
 
 ```
-  BURSTINESS    ##################......  73.0
-  SPECIFICITY   ######################## 100.0
-  SLOP DENSITY  ........................   0.0    19 stock terms, 24.1 per 100 words
-  FINGERPRINT   ........................   0.0    1 invisible, 1 em dash, 3 curly quote
-  VOICE         ########................  33.3    3 structural tells
+  BURSTINESS    ##########..............  41.5
+  SPECIFICITY   #.......................   4.4    0 concrete markers
+  SLOP DENSITY  ........................   0.0    3 stock terms, 4.1 per 100 words
+  FINGERPRINT   ######################## 100.0
+  VOICE         #################.......  70.0    7 structural tells
   ------------------------------------------------------------
-  HUMAN SCORE   ######..................  24.8   FLAGGED
+  HUMAN SCORE   ######..................  25.9   FLAGGED
 ```
 
 After `humanize.py`, with the flagged structures still unrewritten:
 
 ```
-  HUMAN SCORE   #################.......  69.7   REVIEW    (+44.9)
+  25.9 FLAGGED  ->  41.5 FLAGGED   (+15.6)
 ```
 
-The last stretch to PASS is the part the script deliberately leaves to you.
+Still FLAGGED, and it should be. The script removed the stock phrases, but
+the post still says nothing specific and is built from template shapes. No
+script fixes that: a real number, a name and one rewritten sentence do.
 
 ## The fine print, which is the honest part
 
@@ -202,12 +218,57 @@ your name. If a draft needs a number you have not given, it comes back with
 
 ```
 skills/li-post/hooks.json        21 hook formulas: template, example, what it is for, how it gets ruined
-skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 11 structural tells
+skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 14 structural tells
+skills/li-human/structures.py    the structural checks both scripts share
 skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
+tests/li-human/                  the test set for the humanizer (below)
 ```
+
+## Testing the humanizer
+
+`tests/li-human/` holds the evidence for the structural checks, and it isn't
+installed with the skills.
+
+```bash
+python3 tests/li-human/eval.py       # tell cases + corpus numbers
+python3 tests/li-human/eval.py -v    # plus one line per post
+```
+
+- `tells.json`: for each structural tell, lines it must catch and lines it
+  must leave alone. Any miss fails the run. Add a line before changing a regex.
+- `humanize_cases.json`: inputs and the exact text `humanize.py` must
+  return, for the swaps that used to write broken English ("a important",
+  "let people to grow", "My process at Set"). Any miss fails the run.
+- `corpus/ai/` and `corpus/human/`: 20 labelled posts each. The run reports
+  how many on each side get flagged.
+
+Results on this set:
+
+| | AI posts flagged | human posts flagged |
+| --- | --- | --- |
+| 1+ structural tell, old checks | 25% | 0% |
+| 1+ structural tell, now | 85% | 5% |
+| 2+ structural tells, now | 55% | 0% |
+| `detect.py` verdict not PASS, old scoring | 80% | 60% |
+| `detect.py` verdict not PASS, now | 75% | 10% |
+| `detect.py` verdict FLAGGED, now | 30% | 0% |
+
+The old scoring sent 12 of 20 human posts to REVIEW or FLAGGED, 10 of them
+on BURSTINESS alone. Now it sends 2, both to REVIEW and both short. The cost
+is 5 AI posts that now PASS. Two were written to read as human (specific
+numbers, casual tone), and no local check should be expected to catch those.
+The other three are generic posts with one tell each, a follow-for-more or
+a rocket emoji. One tell doesn't block a PASS, because people write those
+shapes too.
+
+Read every number here with one caveat. The "human" posts were written to
+resemble real ones, not collected from LinkedIn, and the same person wrote
+the checks and the posts, so they flatter the checks. Treat the verdict as a
+prompt to look, not a judgement. To test with real posts, put them in
+`DIR/ai` and `DIR/human` and run `eval.py --corpus DIR`.
 
 ## What's different in this copy
 

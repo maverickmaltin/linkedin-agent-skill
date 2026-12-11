@@ -1,0 +1,5 @@
+Real question for agency owners: how are you handling clients who want to own the AI prompts you build for them?
+
+We had a client in Austin ask for all of ours last week as part of the handover. Contract doesn't mention it because the contract is from 2022.
+
+Leaning toward giving them, since they paid for the work. But it feels like the prompts are closer to our process than to their deliverable. Curious where others have landed.
