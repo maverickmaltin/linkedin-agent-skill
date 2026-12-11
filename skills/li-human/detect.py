@@ -62,23 +62,42 @@ def scale(value, human, machine):
     return clamp((value - machine) / (human - machine) * 100)
 
 
-def sentences(text):
-    return [s.strip() for s in SENT_RE.findall(text) if len(s.split()) > 2]
-
-
 def words(text):
     return WORD_RE.findall(text)
 
 
+# BURSTINESS needs this many sentences to count in full. Fewer, and its score
+# is pulled toward a neutral 50: six sentences can't show a rhythm.
+BURST_FULL_AT = 10
+
+
 def check_burstiness(text):
-    """Humans vary sentence length hard. Models write even."""
-    lens = [len(s.split()) for s in sentences(text)]
+    """Sentence-length variation. Advisory: shown, never decisive.
+
+    Essay-style model prose writes even sentences, which is where this check
+    comes from. LinkedIn-style model posts don't: they're full of one-line
+    fragments and vary more than people do (tests/li-human: 0.53 for the AI
+    posts, 0.46 for the human ones). So it counts toward the mean only, it
+    can't be the weakest signal that blocks a PASS, and short posts get
+    pulled toward neutral.
+    """
+    # Every sentence counts, "It did." too: dropping short ones threw away
+    # exactly the variation people write.
+    lens = [len(s.split()) for s in SENT_RE.findall(text) if s.split()]
     if len(lens) < 4:
         return 50.0, "too short to judge"
     mean = statistics.mean(lens)
     cv = statistics.pstdev(lens) / mean if mean else 0
-    score = scale(cv, human=0.70, machine=0.22)
-    return score, f"variation {cv:.2f} across {len(lens)} sentences (want 0.55+)"
+    raw = scale(cv, human=0.70, machine=0.22)
+    weight = min(1.0, len(lens) / BURST_FULL_AT)
+    score = 50 + (raw - 50) * weight
+    detail = f"variation {cv:.2f} across {len(lens)} sentences (want 0.55+)"
+    if weight < 1:
+        detail += f", {len(lens)} of {BURST_FULL_AT} needed to count in full"
+    return score, detail
+
+
+SPEC_FULL_AT = 80
 
 
 def check_specificity(text):
@@ -90,8 +109,15 @@ def check_specificity(text):
     hits = (len(NUMBERS.findall(text)) + len(NUMBER_WORDS.findall(text))
             + len(set(PROPER.findall(text))))
     density = hits * per100
-    score = scale(density, human=6.0, machine=0.5)
-    return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
+    raw = scale(density, human=6.0, machine=0.5)
+    # A 40-word take with no numbers isn't abstract, it's short. Pull short
+    # posts toward neutral the way BURSTINESS does.
+    weight = min(1.0, len(w) / SPEC_FULL_AT)
+    score = 50 + (raw - 50) * weight
+    detail = f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
+    if weight < 1:
+        detail += f", {len(w)} of {SPEC_FULL_AT} words needed to count in full"
+    return score, detail
 
 
 def check_slop(text, lex):
@@ -164,6 +190,8 @@ def check_voice(text, lex):
 TELLS_BLOCK_PASS = 2
 
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
+# The checks that can block a PASS on their own. See check_burstiness.
+DECISIVE = ["SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
 def plain(text):
@@ -210,9 +238,11 @@ def run(text, lex):
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(seen, lex)
     scores = [results[c][0] for c in CHECKS]
+    decisive = [results[c][0] for c in DECISIVE]
     # The weakest check drags the verdict: a detector only needs one signal.
-    overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
-    verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
+    # BURSTINESS counts toward the mean but can't be that one signal.
+    overall = statistics.mean(scores) * 0.6 + min(decisive) * 0.4
+    verdict = "PASS" if overall >= 70 and min(decisive) >= 55 else (
         "REVIEW" if overall >= 50 else "FLAGGED")
     # Two or more structural tells and the draft can't PASS, whatever the
     # numbers say. In the test set (tests/li-human), no human post had two;
@@ -240,7 +270,7 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     print("-" * 62, file=out)
     print(f"  {'HUMAN SCORE':<13} {bar(overall)} {overall:5.1f}   {verdict}", file=out)
     if verdict != "PASS":
-        weakest = min(CHECKS, key=lambda c: results[c][0])
+        weakest = min(DECISIVE, key=lambda c: results[c][0])
         if (overall >= 70 and results[weakest][0] >= 55):
             print(f"\n  The numbers pass, but {TELLS_BLOCK_PASS}+ structural tells block it."
                   " Rewrite the tells named under VOICE.", file=out)

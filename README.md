@@ -145,14 +145,19 @@ draft can't PASS, whatever its scores.
 
 | check | what it measures |
 | --- | --- |
-| BURSTINESS | sentence-length variation. Models write even. |
+| BURSTINESS | sentence-length variation. Advisory: see below. |
 | SPECIFICITY | numbers, names and concrete markers per 100 words |
 | SLOP DENSITY | lexicon hits per 100 words |
 | FINGERPRINT | invisible characters, em dashes, curly quotes per 1,000 |
 | VOICE | contractions, person, structural tells |
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
-because a detector only needs one signal to fire.
+because a detector only needs one signal to fire. BURSTINESS counts toward
+the mean but can never be that weakest signal. Essay-style AI writing keeps
+sentence lengths even, but LinkedIn-style AI writing is full of one-line
+fragments and varies more than people do, so on its own it can't call a
+post. BURSTINESS and SPECIFICITY are both pulled toward a neutral 50 on
+short posts, where there isn't enough text to judge.
 
 Run against a deliberately terrible draft:
 
@@ -234,20 +239,26 @@ Results on this set:
 
 | | AI posts flagged | human posts flagged |
 | --- | --- | --- |
-| 1+ structural tell, before this change | 25% | 0% |
+| 1+ structural tell, old checks | 25% | 0% |
 | 1+ structural tell, now | 85% | 5% |
 | 2+ structural tells, now | 55% | 0% |
-| `detect.py` verdict not PASS, now | 95% | **60%** |
+| `detect.py` verdict not PASS, old scoring | 80% | 60% |
+| `detect.py` verdict not PASS, now | 75% | 10% |
+| `detect.py` verdict FLAGGED, now | 30% | 0% |
 
-Read those numbers with two caveats. The "human" posts were written to
+The old scoring sent 12 of 20 human posts to REVIEW or FLAGGED, 10 of them
+on BURSTINESS alone. Now it sends 2, both to REVIEW and both short. The cost
+is 5 AI posts that now PASS. Two were written to read as human (specific
+numbers, casual tone), and no local check should be expected to catch those.
+The other three are generic posts with one tell each, a follow-for-more or
+a rocket emoji. One tell doesn't block a PASS, because people write those
+shapes too.
+
+Read every number here with one caveat. The "human" posts were written to
 resemble real ones, not collected from LinkedIn, and the same person wrote
-the checks and the posts, so they flatter the checks. And the last row is
-the real problem: `detect.py` sends 12 of 20 human posts to REVIEW or
-FLAGGED: 10 on BURSTINESS, 2 on SPECIFICITY, none on the structural
-checks. Short, plain human posts score badly. Until that's fixed, treat the
-verdict as a prompt to look, not as a judgement. To test with your own posts,
-put them in `DIR/ai` and `DIR/human` and run
-`eval.py --corpus DIR`.
+the checks and the posts, so they flatter the checks. Treat the verdict as a
+prompt to look, not a judgement. To test with real posts, put them in
+`DIR/ai` and `DIR/human` and run `eval.py --corpus DIR`.
 
 ## What's different in this copy
 

@@ -85,7 +85,7 @@ PASS, and it is the part a script cannot do.
 
 | check | what it measures | machine looks like |
 | --- | --- | --- |
-| BURSTINESS | sentence-length variation | every sentence the same length |
+| BURSTINESS | sentence-length variation (advisory) | every sentence the same length |
 | SPECIFICITY | numbers, names, concrete markers per 100 words | abstract nouns, no figures |
 | SLOP DENSITY | lexicon hits per 100 words | stock vocabulary |
 | FINGERPRINT | invisible chars, em dashes, curly quotes per 1k chars | typographically perfect |
@@ -93,7 +93,11 @@ PASS, and it is the part a script cannot do.
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
 because a detector only needs one signal to fire. PASS needs an overall of 70+
-with no check below 55.
+with no check below 55. BURSTINESS is the exception: it counts toward the
+mean, but it can't be the weakest signal or block a PASS, because
+LinkedIn-style AI posts vary their sentence length more than people do. On
+short posts, BURSTINESS and SPECIFICITY sit near 50: there isn't enough text
+to judge. Don't make a draft choppier to raise BURSTINESS.
 
 ## Say this honestly
 
